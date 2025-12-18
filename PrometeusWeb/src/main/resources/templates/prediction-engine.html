@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{layout :: head('Predicción de Temperatura', ~{::extraStyles})}">
+    <th:block th:fragment="extraStyles">
+        <link rel="stylesheet" th:href="@{/css/prediccion-simple.css}"/>
+    </th:block>
+</head>
+
+<body th:replace="~{layout :: layout('Predicción de Temperatura', ~{::content}, null)}">
+
+    <div th:fragment="content">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="mb-2">Modelo de Predicción de la Temperatura del Motor</h2>
+                <p class="text-muted mb-4">
+                    Introduzca los parámetros del motor para predecir la temperatura del devanado del estátor.
+                </p>
+            </div>
+
+            <div>
+                <a th:href="@{/history}" class="btn btn-outline-secondary">
+                    <i class="fas fa-history me-2"></i> Ver Historial
+                </a>
+            </div>
+        </div>
+
+        <!-- TU FORMULARIO -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Parámetros de Motor</h5>
+            </div>
+
+            <div class="card-body p-4">
+
+                <form th:action="@{/predict}" th:object="${predictionRequest}" method="post">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Temperatura ambiente</label>
+                            <div class="input-group">
+                                <input type="number" step="any" class="form-control" th:field="*{ambiente}"
+                                    placeholder="Ej: 25.0" required>
+                                <span class="input-group-text">°C</span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Refrigerante</label>
+                            <div class="input-group">
+                                <input type="number" step="any" class="form-control" th:field="*{coolant}"
+                                    placeholder="Ej: 0.0" required>
+                                <span class="input-group-text">L/min</span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Direct-Axis Voltage (Vd)</label>
+                            <div class="input-group">
+                                <input type="number" step="any" class="form-control" th:field="*{u_d}"
+                                    placeholder="Ej: 100.0" required>
+                                <span class="input-group-text">V</span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Quadrature-Axis Voltage (Vq)</label>
+                            <div class="input-group">
+                                <input type="number" step="any" class="form-control" th:field="*{u_q}"
+                                    placeholder="Ej: 50.0" required>
+                                <span class="input-group-text">V</span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Velocidad del motor</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" th:field="*{motor_speed}"
+                                    placeholder="Ej: 1000" required>
+                                <span class="input-group-text">RPM</span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Direct-Axis Current (Id)</label>
+                            <div class="input-group">
+                                <input type="number" step="any" class="form-control" th:field="*{i_d}"
+                                    placeholder="Ej: 10.0" required>
+                                <span class="input-group-text">A</span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Quadrature-Axis Current (Iq)</label>
+                            <div class="input-group">
+                                <input type="number" step="any" class="form-control" th:field="*{i_q}"
+                                    placeholder="Ej: 8.0" required>
+                                <span class="input-group-text">A</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-predict mt-4">
+                        <i class="fas fa-chart-line me-2"></i>
+                        Predecir Temperatura
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- VALIDACIONES -->
+        <div th:if="${erroresValidacion != null and !erroresValidacion.isEmpty()}" class="alert alert-danger"
+            role="alert">
+
+            <h4 class="alert-heading">Se encontraron los siguientes problemas:</h4>
+
+            <ul class="mb-0">
+                <li th:each="msg : ${erroresValidacion}" th:text="${msg}"></li>
+            </ul>
+        </div>
+
+        <!-- RESULTADO -->
+        <div class="card mt-4">
+            <div class="card-body">
+                <div th:if="${predictionResult == null}" class="prediction-placeholder">
+                    <i class="fas fa-chart-bar"></i>
+                    <p>
+                        Aún no hay predicciones. Introduzca los parámetros del motor
+                        y haga clic en <strong>"Predecir temperatura"</strong>.
+                    </p>
+                </div>
+
+                <div th:if="${predictionResult != null}" class="prediction-result-area">
+                    <div class="prediction-result-label">
+                        Temperatura prevista del devanado del estátor
+                    </div>
+
+                    <div class="prediction-result-value"
+                        th:text="${#numbers.formatDecimal(predictionResult, 1, 2) + ' °C'}">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
